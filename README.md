@@ -75,7 +75,8 @@ change other published image displays.
 ## Railway deployment
 
 Connect the GitHub repository to Railway and deploy from the project root.
-The `Procfile` starts the web service with Gunicorn and binds it to Railway's
+`requirements.txt` installs the project dependencies and Gunicorn. The
+`Procfile` starts the web service with Gunicorn and binds it to Railway's
 assigned port.
 
 Set these variables in the Railway service before deploying:
