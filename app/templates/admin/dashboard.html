@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | GOGLA{% endblock %}
+{% block content %}
+<section class="admin-dashboard-heading">
+  <div>
+    <p class="eyebrow">GOGLA / Overview</p>
+    <h1>Welcome{% if current_user.name %}, {{ current_user.name }}{% endif %}</h1>
+    <p>Here’s what’s happening across your workspace.</p>
+  </div>
+  <span class="admin-heading-badge"><span aria-hidden="true">✦</span> Staff workspace</span>
+</section>
+
+<section class="admin-dashboard-content">
+  {% if current_user.role in ['admin', 'editor'] %}
+    <div class="admin-section-heading"><div><p class="eyebrow">At a glance</p><h2>Overview</h2></div></div>
+    <div class="admin-stat-grid">
+      <article class="admin-stat-card">
+        <div class="admin-stat-top"><span class="admin-stat-icon" aria-hidden="true">✉</span><span class="admin-stat-label">New inquiries</span></div>
+        <strong class="admin-stat-number">{{ inquiries }}</strong>
+        <a href="{{ url_for('admin.inquiries') }}">Review inquiries <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="admin-stat-card">
+        <div class="admin-stat-top"><span class="admin-stat-icon admin-stat-icon-warm" aria-hidden="true">◷</span><span class="admin-stat-label">Overdue responses</span></div>
+        <strong class="admin-stat-number">{{ overdue }}</strong>
+        <a href="{{ url_for('admin.inquiries') }}">Follow up <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+    <div class="admin-section-heading"><div><p class="eyebrow">Your content</p><h2>Quick actions</h2></div></div>
+    <div class="admin-quick-grid">
+      <a href="{{ url_for('admin.content_new', kind='programs') }}"><span class="admin-quick-icon" aria-hidden="true">+</span><span><strong>Add a program</strong><small>Share an initiative</small></span><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+      <a href="{{ url_for('admin.content_new', kind='stories') }}"><span class="admin-quick-icon" aria-hidden="true">▤</span><span><strong>Write a story</strong><small>Share your impact</small></span><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+      <a href="{{ url_for('admin.content_list', kind='media') }}"><span class="admin-quick-icon" aria-hidden="true">▣</span><span><strong>Manage media</strong><small>Upload images and files</small></span><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+    </div>
+  {% endif %}
+
+  {% if current_user.role in ['admin', 'finance'] %}
+    <div class="admin-section-heading admin-donations-heading">
+      <div><p class="eyebrow">Giving</p><h2>Recent donations</h2></div>
+      <a href="{{ url_for('admin.donations') }}">View all donations <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="table-wrap admin-table"><table><thead><tr><th>Date</th><th>Donor</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      {% for item in donations %}<tr><td>{{ item.created_at.strftime('%Y-%m-%d') if item.created_at else '' }}</td><td><a href="{{ url_for('admin.donation_detail', donation_id=item._id) }}">{{ item.donor.name }}</a></td><td>{{ item.currency }} {{ '%.2f'|format(item.amount_minor / 100) }}</td><td>{{ item.status }}</td></tr>{% else %}<tr><td colspan="4" class="admin-empty">No donations recorded yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endif %}
+</section>
+{% endblock %}

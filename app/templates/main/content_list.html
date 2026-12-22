@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Girls of Gold Life Academy</p><h1>{{ title }}</h1></section>
+<section class="section">
+  <div class="card-grid">
+    {% for item in items %}
+      <article class="card">
+        {% if item.get('image_url') %}<img class="card-image" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}" loading="lazy">{% elif item.get('secure_url') and item.get('kind') == 'image' %}<img class="card-image" src="{{ item.secure_url }}" alt="{{ item.get('alt_text', '') }}" loading="lazy">{% endif %}
+        <p class="eyebrow">{{ item.get('type', item.get('kind', '')) }}</p>
+        <h2>{{ item.title }}</h2><p>{{ item.get('summary', item.get('caption', '')) }}</p>
+        {% if item.get('slug') %}
+          {% if item.get('body') is not none %}
+            {% if title == 'Blog' %}<a href="{{ url_for('main.blog_detail', slug=item.slug) }}">Read more →</a>
+            {% elif item.get('type') %}<a href="{{ url_for('main.resource_detail', slug=item.slug) }}">Read more →</a>
+            {% elif title == 'Our Impact' %}<a href="{{ url_for('main.story_detail', slug=item.slug) }}">Read story →</a>
+            {% else %}<a href="{{ url_for('main.program_detail', slug=item.slug) }}">Learn more →</a>{% endif %}
+          {% endif %}
+        {% endif %}
+      </article>
+    {% else %}
+      <p>New content is coming soon. Please check back.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

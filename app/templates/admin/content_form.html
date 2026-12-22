@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Staff CMS · {{ kind }}</p><h1>{{ heading }}</h1></section>
+<section class="section narrow">
+  <form method="post" enctype="multipart/form-data" class="form-card">
+    {{ form.hidden_tag() }}
+    {% for field in [form.title, form.slug, form.summary, form.body, form.status] %}
+      <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {% if kind == 'resources' %}
+      {% for field in [form.type, form.audience, form.secure_url] %}
+        <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      {% endfor %}
+    {% elif kind == 'media' %}
+      {% for field in [form.type, form.secure_url, form.alt_text, form.caption] %}
+        <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      {% endfor %}
+      <div class="field"><label>{{ form.hero_enabled() }} {{ form.hero_enabled.label.text }}</label></div>
+    {% endif %}
+    {% if kind in ['programs', 'stories', 'resources'] %}
+      {% if item is defined and item.get('image_url') %}
+        <div class="field">
+          <label>Current featured image</label>
+          <img class="admin-image-preview" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}">
+        </div>
+      {% endif %}
+      <div class="field">{{ form.image_file.label }}{{ form.image_file(class_="input", accept="image/jpeg,image/png,image/webp") }}<small class="muted">JPG, PNG, or WebP. Uploading a new image replaces the current one.</small></div>
+      <div class="field">{{ form.image_alt_text.label }}{{ form.image_alt_text(class_="input") }}{% for error in form.image_alt_text.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endif %}
+    {% if kind == 'programs' %}<div class="field">{{ form.sort_order.label }}{{ form.sort_order(class_="input") }}</div>{% endif %}
+    {{ form.submit(class_="button") }}
+  </form>
+</section>
+{% endblock %}

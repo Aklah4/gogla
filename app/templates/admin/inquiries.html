@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Inquiries | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Staff CMS</p><h1>Inquiries</h1></section>
+<section class="section">
+  {% for item in items %}
+    <article class="card inquiry-card">
+      <div><p class="eyebrow">{{ item.category }} · {{ item.status }} · {{ item.received_at.strftime('%Y-%m-%d %H:%M UTC') if item.received_at else '' }}</p>
+        <h2>{{ item.name }}</h2><p><a href="mailto:{{ item.email }}">{{ item.email }}</a> · {{ item.phone }}</p><p>{{ item.message }}</p>
+        <p>Respond by {{ item.response_due_at.strftime('%Y-%m-%d %H:%M UTC') if item.response_due_at else '—' }}</p>
+      </div>
+      <form method="post" action="{{ url_for('admin.inquiry_status', inquiry_id=item._id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="status-{{ item._id }}">Status</label>
+        <select id="status-{{ item._id }}" name="status" class="input">
+          {% for value in ['new', 'in_progress', 'waiting', 'resolved', 'closed'] %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ value.replace('_', ' ') }}</option>{% endfor %}
+        </select><button class="button button-small">Update</button>
+      </form>
+    </article>
+  {% else %}<p>No inquiries received yet.</p>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Donate | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Support girls</p><h1>Help create more opportunities.</h1><p>Your donation supports education, mentorship, skills, counseling, leadership, and advocacy programs.</p></section>
+<section class="section form-layout">
+  <aside class="card">
+    <h2>Secure online donation</h2>
+    <p>Minimum donation: {{ currency }} {{ '%.2f'|format(minimum_display) }}. You can give more using a custom amount.</p>
+    <p>Your payment is processed by our payment provider. GOGLA does not receive or store card details.</p>
+  </aside>
+  <form method="post" class="form-card">
+    {{ form.hidden_tag() }}
+    {% for field in [form.name, form.email, form.phone, form.amount] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", step="0.01" if field.name == "amount" else None) }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    <p class="muted">Amount in {{ currency }}.</p>
+    {{ form.submit(class_="button") }}
+  </form>
+</section>
+{% endblock %}

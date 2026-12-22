@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Girls of Gold Life Academy empowers girls through education, mentorship, skills and leadership.">
+  <title>{% block title %}GOGLA | Girls of Gold Life Academy{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/gogla-gold-mark.png') }}">
+  {% if not (request.blueprint == 'admin' and current_user.is_authenticated) %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;600;700;800&family=Niconne&family=Outfit:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='dist/styles.css') }}">
+  {% if request.blueprint == 'admin' and current_user.is_authenticated %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/admin.css') }}">
+  {% endif %}
+</head>
+{% set admin_area = request.blueprint == 'admin' and current_user.is_authenticated %}
+<body{% if admin_area %} class="admin-body"{% endif %}>
+  {% if admin_area %}
+    <div class="admin-shell">
+      {% include "admin/sidebar.html" %}
+      <div class="admin-workspace">
+  {% else %}
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.home') }}">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Girls of Gold Life Academy</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="public-navigation" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav id="public-navigation" class="site-navigation" aria-label="Main navigation">
+      <a href="{{ url_for('main.about') }}">About</a>
+      <a href="{{ url_for('main.programs') }}">Programs</a>
+      <a href="{{ url_for('main.impact') }}">Our impact</a>
+      <a href="{{ url_for('main.blog') }}">Blog</a>
+      <a href="{{ url_for('main.library') }}">Library</a>
+      <a href="{{ url_for('main.media_gallery') }}">Media</a>
+      <a class="button button-small" href="{{ url_for('donations.donate') }}">Donate</a>
+    </nav>
+  </header>
+  {% endif %}
+  <main{% if admin_area %} class="admin-main" id="admin-main"{% endif %}>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" role="status">
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if admin_area %}
+      </div>
+    </div>
+  {% else %}
+  <footer class="site-footer">
+    <div>
+      <strong>Girls of Gold Life Academy</strong>
+      <p>Empowering girls to learn, lead, and thrive.</p>
+    </div>
+    <div class="footer-links">
+      {% if site_settings.get('contact_email') %}
+        <a href="mailto:{{ site_settings.get('contact_email') }}">Email us</a>
+      {% endif %}
+      {% for platform, social_url in site_settings.get('social_links', {}).items() %}
+        <a href="{{ social_url }}" target="_blank" rel="noopener noreferrer">{{ platform|capitalize }}</a>
+      {% endfor %}
+      {% if request.blueprint not in ('admin', 'auth') %}
+        <a href="{{ url_for('main.contact') }}">Contact</a>
+        <a href="{{ url_for('auth.login') }}">Staff</a>
+      {% endif %}
+    </div>
+  </footer>
+  {% set phone = site_settings.get('whatsapp_number', '')|replace('+', '')|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
+  {% if phone %}
+    <a class="whatsapp-float" href="https://wa.me/{{ phone }}" target="_blank" rel="noopener noreferrer" aria-label="Contact GOGLA on WhatsApp">WhatsApp</a>
+  {% endif %}
+  {% endif %}
+  {% if not admin_area %}
+    <script src="{{ url_for('static', filename='js/navigation.js') }}" defer></script>
+  {% endif %}
+  {% if request.blueprint not in ('admin', 'auth') %}
+    <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contact GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Get in touch</p><h1>Let’s work together for girls.</h1><p>Contact us about partnerships, volunteering, programs, or other inquiries. Our team aims to respond within 24 hours.</p></section>
+<section class="section form-layout">
+  <div class="card"><h2>Contact options</h2>
+    {% if site_settings.get('contact_email') %}<p><a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></p>{% endif %}
+    {% if site_settings.get('whatsapp_number') %}<p>WhatsApp: {{ site_settings.whatsapp_number }}</p>{% endif %}
+  </div>
+  <form method="post" class="form-card">
+    {{ form.hidden_tag() }}
+    <div class="honeypot" aria-hidden="true">{{ form.website.label }}{{ form.website( tabindex="-1", autocomplete="off") }}</div>
+    {% for field in [form.name, form.email, form.phone, form.category, form.message] %}
+      <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {{ form.submit(class_="button") }}
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ kind }} | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro{% if kind == 'media' %} admin-media-heading{% endif %}">
+  <p class="eyebrow">Staff CMS</p><h1>Manage {{ kind }}</h1>
+  <a class="button button-small" href="{{ url_for('admin.content_new', kind=kind) }}">+ Create new</a>
+</section>
+<section class="section{% if kind == 'media' %} admin-media-content{% endif %}">
+  {% if kind == 'media' %}
+  <form method="post" action="{{ url_for('admin.upload_about_image') }}" enctype="multipart/form-data" class="form-card compact">
+    {{ about_image_form.hidden_tag() }}<h2>About Us image</h2>
+    {% set about_image = site_settings.get('about_image', {}) %}
+    {% if about_image.get('secure_url') %}
+      <img class="admin-image-preview admin-about-image-preview" src="{{ about_image.secure_url }}" alt="{{ about_image.get('alt_text', '') }}">
+    {% else %}
+      <p class="muted">No About Us image has been uploaded.</p>
+    {% endif %}
+    <div class="field">{{ about_image_form.file.label(for_="about-image-file") }}{{ about_image_form.file(id="about-image-file", class_="input", accept="image/jpeg,image/png,image/webp") }}</div>
+    <div class="field">{{ about_image_form.alt_text.label(for_="about-image-alt-text") }}{{ about_image_form.alt_text(id="about-image-alt-text", class_="input", value=about_image.get('alt_text', '')) }}</div>
+    <p class="muted">JPG, PNG or WebP; maximum 3 MB. Uploading replaces the displayed image without deleting the old file.</p>
+    {{ about_image_form.submit(class_="button") }}
+  </form>
+  <form method="post" action="{{ url_for('admin.media_upload') }}" enctype="multipart/form-data" class="form-card compact">
+    {{ upload_form.hidden_tag() }}<h2>Upload image or PDF</h2>
+    <div class="field">{{ upload_form.title.label }}{{ upload_form.title(class_="input") }}</div>
+    <div class="field">{{ upload_form.file.label }}{{ upload_form.file(class_="input", accept="image/jpeg,image/png,image/webp,application/pdf") }}</div>
+    <div class="field">{{ upload_form.alt_text.label }}{{ upload_form.alt_text(class_="input") }}</div>
+    <div class="field"><label>{{ upload_form.hero_enabled() }} {{ upload_form.hero_enabled.label.text }}</label></div>
+    {{ upload_form.submit(class_="button") }}
+  </form>
+  {% endif %}
+  <div class="table-wrap"><table><thead><tr><th>Title</th><th>Status / Type</th>{% if kind == 'media' %}<th>Home hero</th>{% endif %}<th>Updated</th><th>Actions</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.get('title', item.get('caption', 'Untitled')) }}</td><td>{{ item.get('status', item.get('kind', item.get('type', ''))) }}</td>{% if kind == 'media' %}<td>{% if item.get('hero_enabled') %}Hero #{{ item.get('hero_order', 0) }}{% else %}Not in hero{% endif %}</td>{% endif %}<td>{{ item.updated_at.strftime('%Y-%m-%d') if item.get('updated_at') else '' }}</td><td class="table-actions">
+    <a href="{{ url_for('admin.content_edit', kind=kind, item_id=item._id) }}">Edit</a>
+    {% if kind == 'media' and item.get('hero_enabled') %}
+      <form method="post" action="{{ url_for('admin.media_hide_hero', item_id=item._id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Remove from hero</button></form>
+      <form method="post" action="{{ url_for('admin.media_move_hero', item_id=item._id, direction='up') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Move up</button></form>
+      <form method="post" action="{{ url_for('admin.media_move_hero', item_id=item._id, direction='down') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Move down</button></form>
+    {% endif %}
+    {% if kind == 'media' and current_user.role == 'admin' %}
+      <form method="post" action="{{ url_for('admin.media_delete_permanent', item_id=item._id) }}" onsubmit="return confirm('Permanently delete this media file?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button danger-text">Delete permanently</button></form>
+    {% endif %}
+    {% if item.get('status') %}<form method="post" action="{{ url_for('admin.content_archive', kind=kind, item_id=item._id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button danger-text">Archive</button></form>{% endif %}
+  </td></tr>
+  {% else %}<tr><td colspan="{% if kind == 'media' %}5{% else %}4{% endif %}">No content yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} | GOGLA{% endblock %}
+{% block content %}
+<article class="page-intro">
+  <p class="eyebrow">{{ content_type }}</p>
+  <h1>{{ item.title }}</h1>
+  {% if item.get('summary') %}<p>{{ item.summary }}</p>{% endif %}
+</article>
+{% if item.get('image_url') %}
+  <div class="detail-image-wrap"><img class="detail-image" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}"></div>
+{% endif %}
+<article class="section prose">
+  <div class="content-body">{{ item.get('body', '') }}</div>
+  {% if item.get('secure_url') %}<p><a class="button" href="{{ item.secure_url }}" rel="noopener">Open resource</a></p>{% endif %}
+</article>
+{% endblock %}

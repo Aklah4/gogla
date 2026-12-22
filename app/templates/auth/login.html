@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro narrow">
+  <p class="eyebrow">Staff portal</p><h1>Sign in</h1>
+  <form method="post" class="form-card">
+    {{ form.hidden_tag() }}
+    {% for field in [form.email, form.password] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", autocomplete="username" if field.name == "email" else "current-password") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {{ form.submit(class_="button") }}
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}GOGLA | Girls of Gold Life Academy{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero-content">
+    <img class="hero-logo hero-logo-image" src="{{ url_for('static', filename='images/gogla-full-logo.png') }}" alt="GOGLA — Girls of Gold Life Academy">
+    <p class="hero-script">Rebranding the Girl Child</p>
+  </div>
+  {% if hero_images %}
+    <div class="hero-photo-frame">
+      <div class="hero-photo-scroller" role="region" aria-label="Featured photos" tabindex="0">
+        <div class="hero-photo-track">
+          {% for image in hero_images %}
+            <img class="hero-photo" src="{{ image.secure_url }}" alt="{{ image.get('alt_text', '') }}" draggable="false">
+          {% endfor %}
+        </div>
+      </div>
+      <button class="hero-photo-toggle" type="button" hidden>Pause photos</button>
+    </div>
+  {% endif %}
+  <div class="home-hero-content">
+    <h1>Empowering girls to discover their identity, purpose, and potential.</h1>
+    <div class="actions">
+      <a class="button" href="{{ url_for('main.blog') }}">GOGLA News</a>
+      <a class="button button-outline" href="{{ url_for('main.contact') }}">Volunteer</a>
+      <a class="hero-text-link" href="{{ url_for('donations.donate') }}">Support our work <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section home-about-section">
+  <div class="home-about-heading">
+    <p class="eyebrow">Our story</p>
+    <h2>About Us</h2>
+  </div>
+  {% set about_image = site_settings.get('about_image', {}) %}
+  {% if about_image.get('secure_url') %}
+    <img class="home-about-image" src="{{ about_image.secure_url }}" alt="{{ about_image.get('alt_text', '') }}" loading="lazy">
+  {% else %}
+    <div class="home-about-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+  {% endif %}
+  <h2 class="home-about-statement">Girls of Gold Life Academy — Transforming Lives Since 2018</h2>
+  <div class="home-about-pillars">
+    <article><h3>Our Story</h3><p>Founded in 2018, GOGLA is a Christian-based girls’ ministry dedicated to transforming the lives of teenage girls.</p></article>
+    <article><h3>Our Reach</h3><p>We engage girls, families, schools, and communities through outreach, conferences, and online programs.</p></article>
+    <article><h3>Our Approach</h3><p>We equip, nurture, and empower girls through faith-centered teaching, holistic development, and mentorship.</p></article>
+  </div>
+</section>
+
+<section class="values-section">
+  <div class="section values-inner">
+    <p class="eyebrow">The foundation of everything we do</p>
+    <h2>Our Core Values</h2>
+    <p class="section-lead">Guiding girls to grow in faith, confidence, and purpose.</p>
+    <div class="values-grid">
+      <article class="value-card">
+        <span class="value-symbol" aria-hidden="true">✦</span>
+        <h3>Salvation</h3>
+        <p>Guiding girls to discover their relationship with Christ and walk in faith.</p>
+      </article>
+      <article class="value-card">
+        <span class="value-symbol" aria-hidden="true">◆</span>
+        <h3>Self-Identity</h3>
+        <p>Helping girls understand their worth and purpose in God’s design.</p>
+      </article>
+      <article class="value-card">
+        <span class="value-symbol" aria-hidden="true">✿</span>
+        <h3>Sexual Purity</h3>
+        <p>Teaching the beauty and power of purity in a world of compromise.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section impact-section">
+  <div class="section-heading impact-heading">
+    <div><p class="eyebrow">Transforming lives across Nigeria</p><h2>Our Impact</h2></div>
+    <a href="{{ url_for('main.impact') }}">See our stories <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="impact-grid">
+    {% set impact_stats = [
+      ('500+', 'Active Members'),
+      ('1000+', 'Lives Transformed'),
+      ('30+', 'Schools Reached'),
+      ('5+', 'States Covered')
+    ] %}
+    {% for value, label in impact_stats %}
+      <article class="impact-card impact-card-{{ loop.index }}">
+        {% if images|length >= loop.index and images[loop.index - 1].get('secure_url') %}
+          <img src="{{ images[loop.index - 1].secure_url }}" alt="{{ images[loop.index - 1].get('alt_text', '') }}" loading="lazy">
+        {% endif %}
+        <div class="impact-copy"><strong>{{ value }}</strong><h3>{{ label }}</h3></div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="programs-section">
+  <div class="section">
+    <div class="section-heading programs-heading">
+      <div><p class="eyebrow">Programs and activities that transform lives</p><h2>What We Do</h2></div>
+      <a href="{{ url_for('main.programs') }}">All programs <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="program-grid">
+      {% for item in programs %}
+        <article class="program-card">
+          {% if item.get('image_url') %}
+            <img class="program-image" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}" loading="lazy">
+          {% else %}
+            <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          {% endif %}
+          <div class="program-card-content">
+            <span class="program-mark" aria-hidden="true">{{ ['✧', '♡', '⚒', '✝', '✳', '◈'][loop.index0 % 6] }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.summary }}</p>
+            <a class="button program-button" href="{{ url_for('main.program_detail', slug=item.slug) }}">Learn More</a>
+          </div>
+        </article>
+      {% else %}
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">✧</span><h3>School &amp; Community Outreach</h3><p>We visit schools, lecture halls, camps, churches, and communities to engage girls with mentorship and practical workshops.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">♡</span><h3>Counseling &amp; Support</h3><p>We offer counseling and healing sessions where girls can seek guidance in a safe, non-judgmental space.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">⚒</span><h3>Skill Development</h3><p>We equip girls with practical skills through workshops, online courses, and vocational training.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">✝</span><h3>Faith-Based Events</h3><p>Conferences and retreats create transformative experiences that help girls grow spiritually and emotionally.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">✳</span><h3>Publications &amp; Media</h3><p>Articles, books, and online content address real-life challenges with wisdom and encouragement.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+        <article class="program-card">
+          <div class="program-image program-image-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+          <div class="program-card-content"><span class="program-mark" aria-hidden="true">◈</span><h3>Financial Aid</h3><p>Scholarships, school fee assistance, and other support help girls continue to learn and grow.</p><a class="button program-button" href="{{ url_for('main.programs') }}">Learn More</a></div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="support-banner">
+  <div>
+    <p class="eyebrow">Be part of the change</p>
+    <h2>Your support enables us to reach more girls, provide scholarships, and create life-changing programs.</h2>
+  </div>
+  <a class="button button-dark" href="{{ url_for('donations.donate') }}">Support GOGLA</a>
+</section>
+
+{% if stories %}
+<section class="section stories-section">
+  <div class="section-heading"><div><p class="eyebrow">Real stories</p><h2>Progress worth sharing</h2></div><a href="{{ url_for('main.impact') }}">More stories <span aria-hidden="true">→</span></a></div>
+  <div class="card-grid">
+    {% for item in stories %}
+      <article class="card story-card">
+        {% if item.get('image_url') %}<img class="card-image" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}" loading="lazy">{% endif %}
+        <h3>{{ item.title }}</h3><p>{{ item.summary }}</p><a href="{{ url_for('main.story_detail', slug=item.slug) }}">Read story →</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Donation details | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Finance · donation</p><h1>{{ item.donor.name }}</h1></section>
+<section class="section narrow card">
+  <p><strong>Email:</strong> {{ item.donor.email }}</p><p><strong>Phone:</strong> {{ item.donor.phone }}</p>
+  <p><strong>Amount:</strong> {{ item.currency }} {{ '%.2f'|format(item.amount_minor / 100) }}</p>
+  <p><strong>Status:</strong> {{ item.status }}</p><p><strong>Reference:</strong> {{ item.reference }}</p>
+  {% if item.status == 'paid' %}
+  <form method="post" action="{{ url_for('admin.resend_acknowledgement', donation_id=item._id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button">Send acknowledgement</button></form>
+  {% endif %}
+</section>
+{% endblock %}

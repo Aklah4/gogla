@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Media | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Our community</p><h1>Moments from our programs</h1><p>Photos, videos, and updates from GOGLA activities.</p></section>
+<section class="section">
+  <div class="card-grid">
+    {% for item in items %}
+      <article class="card">
+        {% if item.get('kind') == 'image' and item.get('secure_url') %}<img class="card-image" src="{{ item.secure_url }}" alt="{{ item.get('alt_text', '') }}">{% endif %}
+        {% if item.get('embed_url') %}<div class="embed-frame"><iframe src="{{ item.embed_url }}" title="{{ item.get('title', 'GOGLA video') }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>{% endif %}
+        <h2>{{ item.get('title', item.get('caption', 'GOGLA media')) }}</h2>
+        {% if item.get('caption') %}<p>{{ item.caption }}</p>{% endif %}
+        {% if item.get('kind') in ['video', 'social', 'resource'] and item.get('secure_url') %}<a href="{{ item.secure_url }}" target="_blank" rel="noopener noreferrer">Watch or view →</a>{% endif %}
+      </article>
+    {% else %}<p>Program photos and videos will appear here.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

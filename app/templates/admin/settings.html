@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Site settings | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">Staff CMS · admin</p><h1>Site settings</h1></section>
+<section class="section narrow">
+  <form method="post" class="form-card">
+    {{ form.hidden_tag() }}
+    {% for field in [form.currency, form.minimum_minor, form.contact_email, form.whatsapp_number] %}
+      <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    <h2>Social links</h2>
+    {% for field in [form.instagram_url, form.facebook_url, form.tiktok_url, form.youtube_url] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", placeholder="https://...") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {{ form.submit(class_="button") }}
+  </form>
+</section>
+{% endblock %}

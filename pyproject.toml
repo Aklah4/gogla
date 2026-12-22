@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gogla"
+version = "0.1.0"
+description = "Girls of Gold Life Academy website and CMS"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.34",
+    "email-validator>=2.1",
+    "Flask>=3.0",
+    "Flask-Limiter>=3.8",
+    "Flask-Login>=0.6",
+    "Flask-Mail>=0.10",
+    "Flask-PyMongo>=2.3",
+    "Flask-WTF>=1.2",
+    "pymongo>=4.7",
+    "python-dotenv>=1.0",
+    "requests>=2.32",
+    "gunicorn>=22; platform_system != 'Windows'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

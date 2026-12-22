@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}About | GOGLA{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <div class="about-hero-copy">
+    <p class="eyebrow">Girls of Gold Life Academy</p>
+    <h1>Transforming lives since 2018.</h1>
+    <p>We empower teenage girls to discover their identity in Christ through faith, purity, and purpose.</p>
+    <a class="button" href="{{ url_for('main.contact') }}">Partner with us</a>
+  </div>
+  {% if images and images[0].get('secure_url') %}
+    <img class="about-hero-image" src="{{ images[0].secure_url }}" alt="{{ images[0].get('alt_text', 'GOGLA girls and community') }}">
+  {% else %}
+    <div class="about-hero-placeholder" aria-hidden="true"><span>GOGLA</span></div>
+  {% endif %}
+</section>
+
+<section class="section about-story-section">
+  <div class="about-story-image">
+    {% if images|length > 1 and images[1].get('secure_url') %}
+      <img src="{{ images[1].secure_url }}" alt="{{ images[1].get('alt_text', 'Girls taking part in a GOGLA program') }}" loading="lazy">
+    {% elif images and images[0].get('secure_url') %}
+      <img src="{{ images[0].secure_url }}" alt="{{ images[0].get('alt_text', 'GOGLA girls and community') }}" loading="lazy">
+    {% else %}
+      <div class="about-hero-placeholder" aria-hidden="true"><span>Girls of Gold Life Academy</span></div>
+    {% endif %}
+  </div>
+  <div class="about-story-copy">
+    <p class="eyebrow">Our story</p>
+    <h2>Every girl deserves to know her worth and shape her future.</h2>
+    <p>Founded on June 22, 2018, GOGLA is a Christian-based girls’ ministry dedicated to transforming the lives of teenage girls. We believe a girl’s true strength comes from knowing her identity in Christ.</p>
+    <p>Through school outreach, conferences, online programs, and personal mentorship, we walk alongside girls as they learn, grow, and lead.</p>
+  </div>
+</section>
+
+<section class="about-pillars">
+  <div class="section">
+    <p class="eyebrow">Girls of Gold Life Academy</p>
+    <h2>Grounded in faith. Growing in purpose.</h2>
+    <div class="pillar-grid">
+      <article class="pillar-card"><h3>Our Story</h3><p>We are a community committed to transforming lives through faith, learning, and caring relationships.</p></article>
+      <article class="pillar-card"><h3>Our Reach</h3><p>We connect with girls, families, schools, and communities through outreach, conferences, and digital resources.</p></article>
+      <article class="pillar-card"><h3>Our Approach</h3><p>We equip, nurture, and empower young girls through faith-centered teaching, holistic development, and mentorship.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="values-section">
+  <div class="section values-inner">
+    <p class="eyebrow">The foundation of everything we do</p>
+    <h2>Our Core Values</h2>
+    <p class="section-lead">Principles that guide every conversation, program, and partnership.</p>
+    <div class="values-grid">
+      <article class="value-card"><span class="value-symbol" aria-hidden="true">✦</span><h3>Salvation</h3><p>Guiding girls to discover their relationship with Christ and walk in faith.</p></article>
+      <article class="value-card"><span class="value-symbol" aria-hidden="true">◆</span><h3>Self-Identity</h3><p>Helping girls understand their worth and purpose in God’s design.</p></article>
+      <article class="value-card"><span class="value-symbol" aria-hidden="true">✿</span><h3>Sexual Purity</h3><p>Teaching the beauty and power of purity in a world of compromise.</p></article>
+    </div>
+  </div>
+</section>
+
+{% if stories %}
+<section class="section stories-section">
+  <div class="section-heading"><div><p class="eyebrow">Lives changing</p><h2>Our impact in action</h2></div><a href="{{ url_for('main.impact') }}">Explore our impact <span aria-hidden="true">→</span></a></div>
+  <div class="card-grid">
+    {% for item in stories %}
+      <article class="card story-card">
+        {% if item.get('image_url') %}<img class="card-image" src="{{ item.image_url }}" alt="{{ item.get('image_alt_text', '') }}" loading="lazy">{% endif %}
+        <h3>{{ item.title }}</h3><p>{{ item.summary }}</p><a href="{{ url_for('main.story_detail', slug=item.slug) }}">Read story →</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

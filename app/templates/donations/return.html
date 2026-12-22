@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Donation status | GOGLA{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">Thank you</p>
+  {% if donation and donation.status == 'paid' %}
+    <h1>Your donation is confirmed.</h1><p>Thank you for supporting girls through GOGLA.</p>
+  {% else %}
+    <h1>We’re confirming your donation.</h1><p>Payment confirmation can take a moment. We’ll use the contact details you provided for an acknowledgement.</p>
+  {% endif %}
+  <a class="button" href="{{ url_for('main.home') }}">Return to home</a>
+</section>
+{% endblock %}
