@@ -14,5 +14,14 @@
     {% endfor %}
     {{ form.submit(class_="button") }}
   </form>
+  <form method="post" action="{{ url_for('admin.change_password') }}" class="form-card">
+    <h2>Change password</h2>
+    <p>Use at least 12 characters for your new password.</p>
+    {{ password_form.hidden_tag() }}
+    {% for field in [password_form.current_password, password_form.new_password, password_form.confirm_password] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", autocomplete="current-password" if field.name == "current_password" else "new-password") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {{ password_form.submit(class_="button") }}
+  </form>
 </section>
 {% endblock %}

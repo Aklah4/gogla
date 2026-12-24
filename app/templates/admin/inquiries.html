@@ -3,6 +3,16 @@
 {% block content %}
 <section class="page-intro"><p class="eyebrow">Staff CMS</p><h1>Inquiries</h1></section>
 <section class="section">
+  {% if items and current_user.role == 'admin' %}
+    <details>
+      <summary>Delete all inquiries</summary>
+      <p>This permanently deletes all inquiries, including those not shown on this page.</p>
+      <form method="post" action="{{ url_for('admin.inquiries_delete_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-small" type="submit">Confirm delete all inquiries</button>
+      </form>
+    </details>
+  {% endif %}
   {% for item in items %}
     <article class="card inquiry-card">
       <div><p class="eyebrow">{{ item.category }} · {{ item.status }} · {{ item.received_at.strftime('%Y-%m-%d %H:%M UTC') if item.received_at else '' }}</p>
@@ -15,6 +25,16 @@
           {% for value in ['new', 'in_progress', 'waiting', 'resolved', 'closed'] %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ value.replace('_', ' ') }}</option>{% endfor %}
         </select><button class="button button-small">Update</button>
       </form>
+      {% if current_user.role == 'admin' %}
+        <details>
+          <summary>Delete inquiry</summary>
+          <p>This permanently deletes this inquiry.</p>
+          <form method="post" action="{{ url_for('admin.inquiry_delete', inquiry_id=item._id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-small" type="submit">Confirm delete inquiry</button>
+          </form>
+        </details>
+      {% endif %}
     </article>
   {% else %}<p>No inquiries received yet.</p>{% endfor %}
 </section>

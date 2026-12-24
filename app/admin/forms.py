@@ -3,6 +3,7 @@ from wtforms import (
     BooleanField,
     FileField,
     IntegerField,
+    PasswordField,
     SelectField,
     StringField,
     SubmitField,
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 from wtforms.validators import (
     DataRequired,
     Email,
+    EqualTo,
     Length,
     NumberRange,
     Optional,
@@ -102,3 +104,15 @@ class SettingsForm(FlaskForm):
         "YouTube URL", validators=[Optional(), Length(max=500), https_url]
     )
     submit = SubmitField("Save settings")
+
+
+class ChangePasswordForm(FlaskForm):
+    current_password = PasswordField("Current password", validators=[DataRequired()])
+    new_password = PasswordField(
+        "New password", validators=[DataRequired(), Length(min=12, max=128)]
+    )
+    confirm_password = PasswordField(
+        "Confirm new password",
+        validators=[DataRequired(), EqualTo("new_password", message="Passwords must match.")],
+    )
+    submit = SubmitField("Change password")

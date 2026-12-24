@@ -28,6 +28,10 @@ During admin setup, enter either a username or an email address as the login
 identifier. Use that same identifier to sign in; the separate name is a
 display name. Existing email-based accounts continue to work. Running the
 setup again with an existing identifier does not change its password.
+Admins can change their own password under Site settings. The current password
+is required, and the new password must be at least 12 characters. Admins can
+also permanently delete individual inquiries or all inquiries from the
+Inquiries page.
 
 The local server listens on Flask's default development address. Do not use
 Flask's development server in production. A WSGI server can load the same

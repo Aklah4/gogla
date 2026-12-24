@@ -6,9 +6,17 @@ from flask import abort, current_app, flash, redirect, render_template, request,
 from flask_login import current_user, login_required
 from pymongo import DESCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.admin import bp
-from app.admin.forms import AboutImageForm, ContentForm, SettingsForm, UploadForm
+from app.admin.forms import (
+    AboutImageForm,
+    ChangePasswordForm,
+    ContentForm,
+    SettingsForm,
+    UploadForm,
+)
+from app.extensions import limiter
 from app.media.storage import (
     MAX_HERO_IMAGE_BYTES,
     StorageError,
@@ -23,6 +31,7 @@ from app.models import (
     Program,
     Resource,
     SiteSettings,
+    StaffAccount,
     Story,
 )
 from app.services.donations import send_donation_acknowledgement
@@ -594,6 +603,26 @@ def inquiry_status(inquiry_id):
     return redirect(url_for("admin.inquiries"))
 
 
+@bp.post("/inquiries/<inquiry_id>/delete")
+@login_required
+def inquiry_delete(inquiry_id):
+    _require_roles("admin")
+    result = Inquiry.collection().delete_one({"_id": _object_id(inquiry_id)})
+    if not result.deleted_count:
+        abort(404)
+    flash("Inquiry deleted.", "success")
+    return redirect(url_for("admin.inquiries"))
+
+
+@bp.post("/inquiries/delete-all")
+@login_required
+def inquiries_delete_all():
+    _require_roles("admin")
+    result = Inquiry.collection().delete_many({})
+    flash(f"Deleted {result.deleted_count} inquiries.", "success")
+    return redirect(url_for("admin.inquiries"))
+
+
 @bp.get("/donations")
 @login_required
 def donations():
@@ -604,18 +633,25 @@ def donations():
     return render_template("admin/donations.html", items=items)
 
 
-@bp.get("/settings")
-@login_required
-def settings():
-    _require_roles("admin")
+def _settings_form():
     data = SiteSettings.collection().find_one({"_id": "global"}) or {}
-    form = SettingsForm(data=data.get("donation", {}))
+    form = SettingsForm(formdata=None, data=data.get("donation", {}))
     form.contact_email.data = data.get("contact_email", "")
     form.whatsapp_number.data = data.get("whatsapp_number", "")
     social_links = data.get("social_links", {})
     for platform in ("instagram", "facebook", "tiktok", "youtube"):
         getattr(form, f"{platform}_url").data = social_links.get(platform, "")
-    return render_template("admin/settings.html", settings=data, form=form)
+    return data, form
+
+
+@bp.get("/settings")
+@login_required
+def settings():
+    _require_roles("admin")
+    data, form = _settings_form()
+    return render_template(
+        "admin/settings.html", settings=data, form=form, password_form=ChangePasswordForm()
+    )
 
 
 @bp.post("/settings")
@@ -625,7 +661,10 @@ def update_settings():
     form = SettingsForm()
     if not form.validate_on_submit():
         data = SiteSettings.collection().find_one({"_id": "global"}) or {}
-        return render_template("admin/settings.html", settings=data, form=form), 400
+        return render_template(
+            "admin/settings.html", settings=data, form=form,
+            password_form=ChangePasswordForm(formdata=None),
+        ), 400
     social_links = {
         platform: getattr(form, f"{platform}_url").data.strip()
         for platform in ("instagram", "facebook", "tiktok", "youtube")
@@ -648,6 +687,35 @@ def update_settings():
     )
     flash("Site settings updated.", "success")
     return redirect(url_for("admin.settings"))
+
+
+@bp.post("/settings/password")
+@login_required
+@limiter.limit("10 per minute")
+def change_password():
+    _require_roles("admin")
+    password_form = ChangePasswordForm()
+    if password_form.validate_on_submit():
+        account_id = ObjectId(current_user.id)
+        account = StaffAccount.collection().find_one({"_id": account_id, "active": True})
+        if not account:
+            abort(404)
+        if not check_password_hash(account["password_hash"], password_form.current_password.data):
+            password_form.current_password.errors.append("Current password is incorrect.")
+        else:
+            result = StaffAccount.collection().update_one(
+                {"_id": account_id, "active": True, "password_hash": account["password_hash"]},
+                {"$set": {"password_hash": generate_password_hash(password_form.new_password.data)}},
+            )
+            if not result.matched_count:
+                flash("Password could not be changed. Please try again.", "error")
+            else:
+                flash("Password changed successfully.", "success")
+                return redirect(url_for("admin.settings"))
+    data, form = _settings_form()
+    return render_template(
+        "admin/settings.html", settings=data, form=form, password_form=password_form
+    ), 400
 
 
 @bp.get("/donations/<donation_id>")
