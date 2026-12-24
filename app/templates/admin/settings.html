@@ -3,7 +3,7 @@
 {% block content %}
 <section class="page-intro"><p class="eyebrow">Staff CMS · admin</p><h1>Site settings</h1></section>
 <section class="section narrow">
-  <form method="post" class="form-card">
+  <form method="post" action="{{ url_for('admin.update_settings') }}" class="form-card">
     {{ form.hidden_tag() }}
     {% for field in [form.currency, form.minimum_minor, form.contact_email, form.whatsapp_number] %}
       <div class="field">{{ field.label }}{{ field(class_="input") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
@@ -13,6 +13,20 @@
       <div class="field">{{ field.label }}{{ field(class_="input", placeholder="https://...") }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
     {% endfor %}
     {{ form.submit(class_="button") }}
+  </form>
+  <form method="post" action="{{ url_for('admin.update_about_text') }}" class="form-card">
+    <h2>Our Story, Our Reach and Our Approach</h2>
+    <p>Edit the text displayed on each page.</p>
+    {{ about_text_form.hidden_tag() }}
+    <h3>Home page</h3>
+    {% for field in [about_text_form.home_story, about_text_form.home_reach, about_text_form.home_approach] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", rows=4) }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    <h3>About page</h3>
+    {% for field in [about_text_form.about_story, about_text_form.about_reach, about_text_form.about_approach] %}
+      <div class="field">{{ field.label }}{{ field(class_="input", rows=4) }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    {{ about_text_form.submit(class_="button") }}
   </form>
   <form method="post" action="{{ url_for('admin.change_password') }}" class="form-card">
     <h2>Change password</h2>

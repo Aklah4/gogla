@@ -11,6 +11,16 @@ from werkzeug.security import generate_password_hash
 from app.extensions import mongo
 
 
+ABOUT_TEXT_DEFAULTS = {
+    "home_story": "Founded in 2018, GOGLA is a Christian-based girls’ ministry dedicated to transforming the lives of teenage girls.",
+    "home_reach": "We engage girls, families, schools, and communities through outreach, conferences, and online programs.",
+    "home_approach": "We equip, nurture, and empower girls through faith-centered teaching, holistic development, and mentorship.",
+    "about_story": "We are a community committed to transforming lives through faith, learning, and caring relationships.",
+    "about_reach": "We connect with girls, families, schools, and communities through outreach, conferences, and digital resources.",
+    "about_approach": "We equip, nurture, and empower young girls through faith-centered teaching, holistic development, and mentorship.",
+}
+
+
 class MongoModel:
     collection_name: ClassVar[str]
 

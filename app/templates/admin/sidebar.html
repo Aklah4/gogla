@@ -19,7 +19,7 @@
     {% endif %}
     {% if current_user.role == 'admin' %}
       <span class="admin-nav-heading">Administration</span>
-      <a class="admin-side-link{% if request.endpoint in ['admin.settings', 'admin.update_settings'] %} is-active{% endif %}" href="{{ url_for('admin.settings') }}"{% if request.endpoint in ['admin.settings', 'admin.update_settings'] %} aria-current="page"{% endif %}><span class="admin-side-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
+      <a class="admin-side-link{% if request.endpoint in ['admin.settings', 'admin.update_settings', 'admin.update_about_text', 'admin.change_password'] %} is-active{% endif %}" href="{{ url_for('admin.settings') }}"{% if request.endpoint in ['admin.settings', 'admin.update_settings', 'admin.update_about_text', 'admin.change_password'] %} aria-current="page"{% endif %}><span class="admin-side-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
     {% endif %}
   </nav>
   <div class="admin-sidebar-bottom">

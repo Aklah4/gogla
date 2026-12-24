@@ -32,6 +32,8 @@ Admins can change their own password under Site settings. The current password
 is required, and the new password must be at least 12 characters. Admins can
 also permanently delete individual inquiries or all inquiries from the
 Inquiries page.
+Admins can edit the Our Story, Our Reach, and Our Approach text for the home
+and About pages separately under Site settings.
 
 The local server listens on Flask's default development address. Do not use
 Flask's development server in production. A WSGI server can load the same

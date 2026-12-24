@@ -5,7 +5,7 @@ from flask import Flask
 from app.config import DevelopmentConfig, ProductionConfig, storage_public_origin
 from app.db import ensure_site_settings, init_indexes
 from app.extensions import csrf, limiter, login_manager, mail, mongo
-from app.models import SiteSettings
+from app.models import ABOUT_TEXT_DEFAULTS, SiteSettings
 
 
 def create_app(config_object=None):
@@ -51,9 +51,10 @@ def create_app(config_object=None):
     @app.context_processor
     def inject_site_settings():
         if app.config.get("TESTING") or not app.config.get("AUTO_INIT_DB"):
-            return {"site_settings": {}}
-        settings = SiteSettings.collection().find_one({"_id": "global"}) or {}
-        return {"site_settings": settings}
+            settings = {}
+        else:
+            settings = SiteSettings.collection().find_one({"_id": "global"}) or {}
+        return {"site_settings": settings, "about_text_defaults": ABOUT_TEXT_DEFAULTS}
 
     @app.after_request
     def add_security_headers(response):

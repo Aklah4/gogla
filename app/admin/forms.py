@@ -106,6 +106,16 @@ class SettingsForm(FlaskForm):
     submit = SubmitField("Save settings")
 
 
+class AboutTextForm(FlaskForm):
+    home_story = TextAreaField("Our Story", validators=[DataRequired(), Length(max=1000)])
+    home_reach = TextAreaField("Our Reach", validators=[DataRequired(), Length(max=1000)])
+    home_approach = TextAreaField("Our Approach", validators=[DataRequired(), Length(max=1000)])
+    about_story = TextAreaField("Our Story", validators=[DataRequired(), Length(max=1000)])
+    about_reach = TextAreaField("Our Reach", validators=[DataRequired(), Length(max=1000)])
+    about_approach = TextAreaField("Our Approach", validators=[DataRequired(), Length(max=1000)])
+    submit = SubmitField("Save section text")
+
+
 class ChangePasswordForm(FlaskForm):
     current_password = PasswordField("Current password", validators=[DataRequired()])
     new_password = PasswordField(

@@ -40,10 +40,11 @@
     <div class="home-about-placeholder" aria-hidden="true"><span>GOGLA</span></div>
   {% endif %}
   <h2 class="home-about-statement">Girls of Gold Life Academy — Transforming Lives Since 2018</h2>
+  {% set about_text = site_settings.get('about_text', {}) %}
   <div class="home-about-pillars">
-    <article><h3>Our Story</h3><p>Founded in 2018, GOGLA is a Christian-based girls’ ministry dedicated to transforming the lives of teenage girls.</p></article>
-    <article><h3>Our Reach</h3><p>We engage girls, families, schools, and communities through outreach, conferences, and online programs.</p></article>
-    <article><h3>Our Approach</h3><p>We equip, nurture, and empower girls through faith-centered teaching, holistic development, and mentorship.</p></article>
+    <article><h3>Our Story</h3><p>{{ about_text.get('home_story', about_text_defaults.home_story) }}</p></article>
+    <article><h3>Our Reach</h3><p>{{ about_text.get('home_reach', about_text_defaults.home_reach) }}</p></article>
+    <article><h3>Our Approach</h3><p>{{ about_text.get('home_approach', about_text_defaults.home_approach) }}</p></article>
   </div>
 </section>
 

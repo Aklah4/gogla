@@ -37,10 +37,11 @@
   <div class="section">
     <p class="eyebrow">Girls of Gold Life Academy</p>
     <h2>Grounded in faith. Growing in purpose.</h2>
+    {% set about_text = site_settings.get('about_text', {}) %}
     <div class="pillar-grid">
-      <article class="pillar-card"><h3>Our Story</h3><p>We are a community committed to transforming lives through faith, learning, and caring relationships.</p></article>
-      <article class="pillar-card"><h3>Our Reach</h3><p>We connect with girls, families, schools, and communities through outreach, conferences, and digital resources.</p></article>
-      <article class="pillar-card"><h3>Our Approach</h3><p>We equip, nurture, and empower young girls through faith-centered teaching, holistic development, and mentorship.</p></article>
+      <article class="pillar-card"><h3>Our Story</h3><p>{{ about_text.get('about_story', about_text_defaults.about_story) }}</p></article>
+      <article class="pillar-card"><h3>Our Reach</h3><p>{{ about_text.get('about_reach', about_text_defaults.about_reach) }}</p></article>
+      <article class="pillar-card"><h3>Our Approach</h3><p>{{ about_text.get('about_approach', about_text_defaults.about_approach) }}</p></article>
     </div>
   </div>
 </section>

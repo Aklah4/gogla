@@ -11,6 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.admin import bp
 from app.admin.forms import (
     AboutImageForm,
+    AboutTextForm,
     ChangePasswordForm,
     ContentForm,
     SettingsForm,
@@ -24,6 +25,7 @@ from app.media.storage import (
     upload_to_storage,
 )
 from app.models import (
+    ABOUT_TEXT_DEFAULTS,
     CONTENT_MODELS,
     Donation,
     Inquiry,
@@ -644,13 +646,20 @@ def _settings_form():
     return data, form
 
 
+def _about_text_form(data):
+    return AboutTextForm(
+        formdata=None, data={**ABOUT_TEXT_DEFAULTS, **data.get("about_text", {})}
+    )
+
+
 @bp.get("/settings")
 @login_required
 def settings():
     _require_roles("admin")
     data, form = _settings_form()
     return render_template(
-        "admin/settings.html", settings=data, form=form, password_form=ChangePasswordForm()
+        "admin/settings.html", settings=data, form=form, password_form=ChangePasswordForm(),
+        about_text_form=_about_text_form(data),
     )
 
 
@@ -664,6 +673,7 @@ def update_settings():
         return render_template(
             "admin/settings.html", settings=data, form=form,
             password_form=ChangePasswordForm(formdata=None),
+            about_text_form=_about_text_form(data),
         ), 400
     social_links = {
         platform: getattr(form, f"{platform}_url").data.strip()
@@ -686,6 +696,33 @@ def update_settings():
         upsert=True,
     )
     flash("Site settings updated.", "success")
+    return redirect(url_for("admin.settings"))
+
+
+@bp.post("/settings/about-text")
+@login_required
+def update_about_text():
+    _require_roles("admin")
+    about_text_form = AboutTextForm()
+    if not about_text_form.validate_on_submit():
+        data, form = _settings_form()
+        return render_template(
+            "admin/settings.html", settings=data, form=form,
+            password_form=ChangePasswordForm(formdata=None), about_text_form=about_text_form,
+        ), 400
+    SiteSettings.collection().update_one(
+        {"_id": "global"},
+        {"$set": {
+            "about_text": {
+                name: getattr(about_text_form, name).data.strip()
+                for name in ABOUT_TEXT_DEFAULTS
+            },
+            "updated_at": datetime.now(timezone.utc),
+            "updated_by": ObjectId(current_user.id),
+        }},
+        upsert=True,
+    )
+    flash("Section text updated.", "success")
     return redirect(url_for("admin.settings"))
 
 
@@ -714,7 +751,8 @@ def change_password():
                 return redirect(url_for("admin.settings"))
     data, form = _settings_form()
     return render_template(
-        "admin/settings.html", settings=data, form=form, password_form=password_form
+        "admin/settings.html", settings=data, form=form, password_form=password_form,
+        about_text_form=_about_text_form(data),
     ), 400
 
 
