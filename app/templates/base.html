@@ -38,6 +38,7 @@
       <a href="{{ url_for('main.blog') }}">Blog</a>
       <a href="{{ url_for('main.library') }}">Library</a>
       <a href="{{ url_for('main.media_gallery') }}">Media</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
       <a class="button button-small" href="{{ url_for('donations.donate') }}">Donate</a>
     </nav>
   </header>
@@ -70,10 +71,6 @@
       {% for platform, social_url in site_settings.get('social_links', {}).items() %}
         <a href="{{ social_url }}" target="_blank" rel="noopener noreferrer">{{ platform|capitalize }}</a>
       {% endfor %}
-      {% if request.blueprint not in ('admin', 'auth') %}
-        <a href="{{ url_for('main.contact') }}">Contact</a>
-        <a href="{{ url_for('auth.login') }}">Staff</a>
-      {% endif %}
     </div>
   </footer>
   {% set phone = site_settings.get('whatsapp_number', '')|replace('+', '')|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') %}

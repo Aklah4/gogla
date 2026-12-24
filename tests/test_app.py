@@ -152,15 +152,18 @@ def test_content_page_keeps_sidebar_and_marks_current_section(monkeypatch):
     assert b'href="/admin/settings"' not in response.data
 
 
-def test_homepage_retains_contact_and_staff_footer_links(monkeypatch):
+def test_homepage_shows_contact_in_navigation_not_footer(monkeypatch):
     for model in (Media, Program, Story):
         monkeypatch.setattr(model, "list_published", lambda **kwargs: [])
 
     response = _test_app().test_client().get("/")
 
     assert response.status_code == 200
-    assert b'href="/contact">Contact</a>' in response.data
-    assert b'href="/admin/login">Staff</a>' in response.data
+    navigation = response.data.split(b'<nav id="public-navigation"', 1)[1].split(b"</nav>", 1)[0]
+    footer = response.data.split(b'<footer class="site-footer">', 1)[1].split(b"</footer>", 1)[0]
+    assert b'href="/contact">Contact</a>' in navigation
+    assert b'href="/contact">Contact</a>' not in footer
+    assert b'href="/admin/login">Staff</a>' not in footer
 
 
 def test_homepage_uses_cms_images_for_its_sections(monkeypatch):
